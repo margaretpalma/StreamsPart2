@@ -1,6 +1,7 @@
 package com.pluralsight;
 import java.util.*;
 import java.util.Scanner;
+import java.util.random.RandomGenerator;
 
 public class Main {
     public static void main(String[] args) {
@@ -19,6 +20,8 @@ public class Main {
         people.add(new Person("Clancy", "Stewart", 40));
         people.add(new Person("Dominic", "Dot", 19));
 
+
+            //stream/filter search
         while(true){
             String searchForName = ConsoleHelper.promptForString("Enter First Or Last Name Or Quit to Exit Program").toLowerCase();
 
@@ -40,27 +43,29 @@ public class Main {
             if(personMatches.isEmpty()) {
                 System.out.println("No Matches Found For: " + searchForName);
             }else {
-                personMatches.forEach(person -> System.out.println(person));
+                personMatches.forEach(System.out::println);
             }
         }
 
 
         //average age/ oldest / youngest in list
         //find average
-        double averageAge = people.stream()
-                .mapToInt(person -> person.getAge()).average().orElse(0);
-        //oldest
-        double oldest = people.stream()
-                .mapToInt(person -> person.getAge()).max().orElse(0);
+        //map() + reduce() -
+        //:: shortens lambda
+        //average age
+        int totalAge = people.stream().map(Person::getAge).reduce(0,(sum, nextAge) -> sum + nextAge);
 
-        //youngest
-        double youngest = people.stream()
-                .mapToInt(person -> person.getAge()).min().orElse(0);
+        double averageAge = (double) totalAge / people.size();
 
-        System.out.println("---Average | Oldest | Youngest---");
-        System.out.printf("Average Age --- " +averageAge);
-        System.out.printf("| Oldest Age ---  " + oldest);
-        System.out.printf("| Youngest Age --- " + youngest);
+        int oldest = people.stream().map(Person::getAge).reduce(Integer::max).orElse(0);
+
+        int youngest = people.stream().map(Person::getAge).reduce(Integer::min).orElse(0);
+
+        System.out.println("---Average | Oldest | Youngest ---");
+        System.out.printf("Average Age: %2f | Oldest: %d | Youngest : %d%n", averageAge,oldest,youngest);
+
+
+
 
     }
 }
